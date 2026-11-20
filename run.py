@@ -38,6 +38,17 @@ if LOCAL_WORLD_SIZE > 1 and len(GPU_LIST):
         f'LOCAL_WORLD_SIZE: {LOCAL_WORLD_SIZE}, CUDA_VISIBLE_DEVICES: {CUDA_VISIBLE_DEVICES}'
     )
 
+import torch
+
+if not hasattr(torch.nn, "Buffer"):
+    try:
+        from torch.nn.parameter import Buffer
+        torch.nn.Buffer = Buffer
+        print("[PATCH] torch.nn.Buffer patched from torch.nn.parameter.Buffer")
+    except Exception:
+        torch.nn.Buffer = torch.Tensor
+        print("[PATCH] torch.nn.Buffer patched as torch.Tensor")
+
 
 from vlmeval.config import supported_VLM
 from vlmeval.dataset.video_dataset_config import supported_video_datasets

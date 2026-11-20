@@ -115,7 +115,8 @@ from .keye_vlm import KeyeChat
 from .qianfan_vl import Qianfan_VL
 from .logics import Logics_Thinking
 from .cosmos import Cosmos
-from .liquid import LFM2VL
+# deepseek 실행 과정에서 오류로 lfm2vl_series 삭제 (cwkim)
+# from .liquid import LFM2VL
 from .insight_v import InsightV
 from .covt import CoVTChat
 from .granite_docling import DOCLING

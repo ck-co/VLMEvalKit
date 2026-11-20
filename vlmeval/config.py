@@ -874,8 +874,11 @@ llava_series = {
     "llava-onevision-qwen2-0.5b-ov-hf": partial(
         LLaVA_OneVision_HF, model_path="llava-hf/llava-onevision-qwen2-0.5b-ov-hf"
     ),
+    "llava-onevision-qwen2-0.5b-ov-hf-W4A16": partial(
+        LLaVA_OneVision_HF, model_path="/home/etri/cwkim/Quantized_Model/llava-onevision-qwen2-0.5b-si-hf-AWQ-W4A16"
+    ),
     "llava-onevision-qwen2-0.5b-si-hf": partial(
-        LLaVA_OneVision_HF, model_path="llava-hf/llava-onevision-qwen2-0.5b-si-hf"
+        LLaVA_OneVision_HF, model_path="llava-hf/llava-onevision-qwen2-0.5b-si-hf", quant_mode=None
     ),
     "llava-onevision-qwen2-7b-ov-hf": partial(
         LLaVA_OneVision_HF, model_path="llava-hf/llava-onevision-qwen2-7b-ov-hf"
@@ -1286,9 +1289,23 @@ qwen3vl_series = {
     "Qwen3-VL-2B-Instruct": partial(
         Qwen3VLChat,
         model_path="Qwen/Qwen3-VL-2B-Instruct",
+        quant_mode=None,
         use_custom_prompt=False,
-        use_vllm=True,
+        use_vllm=False,
+        do_sample=False,
         temperature=0.7, 
+        max_new_tokens=128,
+        repetition_penalty=1.0,
+        presence_penalty=1.5,
+        top_p=0.8,
+        top_k=20
+    ),
+    "Qwen3-VL-2B-Instruct-W4A16": partial(
+        Qwen3VLChat,
+        model_path="/home/etri/cwkim/Quantized_Model/Qwen3-VL-2B-Instruct-W4A16",
+        use_custom_prompt=False,
+        use_vllm=False,
+        temperature=0.7,
         max_new_tokens=16384,
         repetition_penalty=1.0,
         presence_penalty=1.5,
@@ -1453,7 +1470,7 @@ deepseekvl_series = {
 
 deepseekvl2_series = {
     "deepseek_vl2_tiny": partial(
-        DeepSeekVL2, model_path="deepseek-ai/deepseek-vl2-tiny"
+        DeepSeekVL2, model_path="deepseek-ai/deepseek-vl2-tiny", quant_mode=None
     ),
     "deepseek_vl2_small": partial(
         DeepSeekVL2, model_path="deepseek-ai/deepseek-vl2-small"
@@ -1856,7 +1873,7 @@ molmo_series = {
 }
 
 kosmos_series = {
-    "Kosmos2": partial(Kosmos2, model_path="microsoft/kosmos-2-patch14-224")
+    "Kosmos2": partial(Kosmos2, model_path="microsoft/kosmos-2.5-chat", quant_mode=None)
 }
 
 points_series = {
@@ -1927,7 +1944,8 @@ gemma_series = {
     "paligemma2-3b-pt-224":  partial(PaliGemma, model_path="google/paligemma2-3b-pt-224"),
     "paligemma2-3b-pt-448":  partial(PaliGemma, model_path="google/paligemma2-3b-pt-448"),
     "paligemma2-3b-mix-224": partial(PaliGemma, model_path="google/paligemma2-3b-mix-224"),
-    "paligemma2-3b-mix-448": partial(PaliGemma, model_path="google/paligemma2-3b-mix-448"),
+    "paligemma2-3b-mix-448": partial(PaliGemma, model_path="google/paligemma2-3b-mix-448", quant_mode="vision_int8"),
+    "paligemma2-3b-mix-448-W4A16": partial(PaliGemma, model_path="/home/etri/cwkim/Quantized_Model/paligemma2-3b-mix-448-AWQ-W4A16"),
 
     # 10B
     "paligemma2-10b-pt-224":  partial(PaliGemma, model_path="google/paligemma2-10b-pt-224"),
@@ -2079,11 +2097,12 @@ qianfanvl_series = {
     'Qianfan-VL-70B': partial(Qianfan_VL, model_path='baidu/Qianfan-VL-70B'),
 }
 
-lfm2vl_series = {
-    "LFM2-VL-450M": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-450M"),
-    "LFM2-VL-1.6B": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-1.6B"),
-    "LFM2-VL-3B": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-3B"),
-}
+# deepseek 실행 과정에서 오류로 lfm2vl_series 삭제
+# lfm2vl_series = {
+#     "LFM2-VL-450M": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-450M"),
+#     "LFM2-VL-1.6B": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-1.6B"),
+#     "LFM2-VL-3B": partial(LFM2VL, model_path="LiquidAI/LFM2-VL-3B"),
+# }
 
 covt_series = {
     "CoVT-7B-seg": partial(
@@ -2133,6 +2152,7 @@ for group in interns1_groups:
     
 supported_VLM = {}
 
+# deepseek 실행 과정에서 오류로 lfm2vl_series 삭제
 model_groups = [
     ungrouped, o1_apis, api_models, xtuner_series, qwen_series, llava_series, granite_vision_series,
     internvl_series, yivl_series, xcomposer_series, minigpt4_series, 
@@ -2147,7 +2167,9 @@ model_groups = [
     long_vita_series, ristretto_series, kimi_series, aguvis_series, hawkvl_series,
     flash_vl, kimi_vllm_series, oryx_series, treevgr_series, varco_vision_series, qtunevl_series, 
     xvl_series, thyme_series, logics_series, cosmos_series, keye_series, qianfanvl_series, 
-    lfm2vl_series, rbdashmm_api_series_lmdeploy, interns1_series, insight_v_series, covt_series
+    # lfm2vl_series, rbdashmm_api_series_lmdeploy, interns1_series, insight_v_series, covt_series
+    rbdashmm_api_series_lmdeploy, interns1_series, insight_v_series, covt_series
+    
 ]
 
 for grp in model_groups:
