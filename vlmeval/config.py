@@ -2149,7 +2149,32 @@ interns1_groups = [
 interns1_series = {}
 for group in interns1_groups:
     interns1_series.update(group)
-    
+   
+
+from functools import partial
+import vlmeval.api as api
+
+api_models.update({
+    name: partial(
+        api.LMDeployAPI,
+        model=served_name,
+        api_base="http://127.0.0.1:8000/v1/chat/completions",
+        key="EMPTY",
+        temperature=0.0,
+        max_tokens=256,
+        retry=1,
+        timeout=600,
+    )
+    for name, served_name in {
+        "Qwen3VL-Baseline": "qwen3vl-baseline",
+        "Qwen3VL-GPTQ-Proj-C128": "qwen3vl-gptq-proj-c128",
+        "Qwen3VL-GPTQ-Vision-C128": "qwen3vl-gptq-vision-c128",
+        "Qwen3VL-GPTQ-LLM-C128": "qwen3vl-gptq-llm-c128",
+        "Qwen3VL-GPTQ-Visual-C128": "qwen3vl-gptq-visual-c128",
+        "Qwen3VL-AWQ-C128-Eager": "qwen3vl-awq-c128",
+    }.items()
+})
+
 supported_VLM = {}
 
 # deepseek 실행 과정에서 오류로 lfm2vl_series 삭제
